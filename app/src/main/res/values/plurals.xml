@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="tasks_remaining">
+        <item quantity="zero">Немає активних завдань</item>
+        <item quantity="one">%d активне завдання</item>
+        <item quantity="few">%d активних завдання</item>
+        <item quantity="many">%d активних завдань</item>
+        <item quantity="other">%d активних завдань</item>
+    </plurals>
+</resources>

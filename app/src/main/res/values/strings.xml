@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">To-Do List</string>
+
+    <!-- Actions -->
+    <string name="add_task">Додати завдання</string>
+    <string name="edit_task">Редагувати завдання</string>
+    <string name="delete_task">Видалити завдання</string>
+    <string name="save">Зберегти</string>
+    <string name="cancel">Скасувати</string>
+    <string name="confirm">Підтвердити</string>
+    <string name="undo">Скасувати</string>
+
+    <!-- Hints -->
+    <string name="hint_task_title">Назва завдання *</string>
+    <string name="hint_task_description">Опис (необов\'язково)</string>
+
+    <!-- Priority -->
+    <string name="priority_label">Пріоритет</string>
+    <string name="priority_high">Високий</string>
+    <string name="priority_medium">Середній</string>
+    <string name="priority_low">Низький</string>
+
+    <!-- Filters -->
+    <string name="filter_all">Всі</string>
+    <string name="filter_active">Активні</string>
+    <string name="filter_completed">Виконані</string>
+
+    <!-- Snackbar messages -->
+    <string name="task_added">Завдання додано</string>
+    <string name="task_updated">Завдання оновлено</string>
+    <string name="task_deleted">Завдання видалено</string>
+    <string name="completed_cleared">Виконані завдання видалено</string>
+
+    <!-- Empty state -->
+    <string name="empty_tasks">Немає завдань</string>
+    <string name="empty_tasks_hint">Натисніть + щоб додати перше завдання</string>
+
+    <!-- Errors -->
+    <string name="error_title_empty">Введіть назву завдання</string>
+
+    <!-- Menu -->
+    <string name="action_clear_completed">Видалити виконані</string>
+
+    <!-- Dialogs -->
+    <string name="clear_completed_title">Видалити виконані</string>
+    <string name="clear_completed_message">Ви впевнені, що хочете видалити всі виконані завдання?</string>
+
+    <!-- Plurals handled in plurals.xml -->
+</resources>
