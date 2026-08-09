@@ -20,7 +20,7 @@ import com.google.android.material.snackbar.Snackbar
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private val viewModel: TaskViewModel by viewModels()
+    private val viewModel: TaskViewModel by viewModels { TaskViewModel.Factory(this) }
     private lateinit var taskAdapter: TaskAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {

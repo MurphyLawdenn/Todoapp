@@ -1,6 +1,6 @@
 package com.example.todoapp.viewmodel
 
-import android.app.Application
+import android.content.Context
 import androidx.lifecycle.*
 import com.example.todoapp.data.Task
 import com.example.todoapp.data.TaskDatabase
@@ -9,34 +9,21 @@ import kotlinx.coroutines.launch
 
 enum class FilterType { ALL, ACTIVE, COMPLETED }
 
-class TaskViewModel(application: Application) : AndroidViewModel(application) {
+class TaskViewModel(private val repository: TaskRepository) : ViewModel() {
 
-    private val repository: TaskRepository
-
-    val allTasks: LiveData<List<Task>>
-    val activeTasks: LiveData<List<Task>>
-    val completedTasks: LiveData<List<Task>>
-    val activeTaskCount: LiveData<Int>
+    val allTasks: LiveData<List<Task>> = repository.allTasks
+    val activeTasks: LiveData<List<Task>> = repository.activeTasks
+    val completedTasks: LiveData<List<Task>> = repository.completedTasks
+    val activeTaskCount: LiveData<Int> = repository.activeTaskCount
 
     private val _currentFilter = MutableLiveData(FilterType.ALL)
     val currentFilter: LiveData<FilterType> = _currentFilter
 
-    val displayedTasks: LiveData<List<Task>>
-
-    init {
-        val taskDao = TaskDatabase.getDatabase(application).taskDao()
-        repository = TaskRepository(taskDao)
-        allTasks = repository.allTasks
-        activeTasks = repository.activeTasks
-        completedTasks = repository.completedTasks
-        activeTaskCount = repository.activeTaskCount
-
-        displayedTasks = _currentFilter.switchMap { filter ->
-            when (filter) {
-                FilterType.ALL -> allTasks
-                FilterType.ACTIVE -> activeTasks
-                FilterType.COMPLETED -> completedTasks
-            }
+    val displayedTasks: LiveData<List<Task>> = _currentFilter.switchMap { filter ->
+        when (filter) {
+            FilterType.ALL -> allTasks
+            FilterType.ACTIVE -> activeTasks
+            FilterType.COMPLETED -> completedTasks
         }
     }
 
@@ -62,5 +49,16 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
 
     fun deleteCompletedTasks() = viewModelScope.launch {
         repository.deleteCompletedTasks()
+    }
+
+    class Factory(private val context: Context) : ViewModelProvider.Factory {
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            require(modelClass.isAssignableFrom(TaskViewModel::class.java)) {
+                "Unknown ViewModel class: ${modelClass.name}"
+            }
+            val dao = TaskDatabase.getDatabase(context).taskDao()
+            @Suppress("UNCHECKED_CAST")
+            return TaskViewModel(TaskRepository(dao)) as T
+        }
     }
 }
