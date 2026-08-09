@@ -25,7 +25,10 @@ class SwipeToDeleteCallback(
     ): Boolean = false
 
     override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
-        onSwipe(viewHolder.adapterPosition)
+        val position = viewHolder.bindingAdapterPosition
+        if (position != RecyclerView.NO_POSITION) {
+            onSwipe(position)
+        }
     }
 
     override fun onChildDraw(

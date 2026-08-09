@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import com.example.todoapp.R
 import com.example.todoapp.data.Priority
 import com.example.todoapp.data.Task
@@ -104,7 +103,17 @@ class AddEditTaskDialog(
             binding.tilTaskTitle.error = getString(R.string.error_title_empty)
             return
         }
+        if (title.length > MAX_TITLE_LENGTH) {
+            binding.tilTaskTitle.error = getString(R.string.error_title_too_long, MAX_TITLE_LENGTH)
+            return
+        }
+        if (description.length > MAX_DESCRIPTION_LENGTH) {
+            binding.tilTaskDescription.error =
+                getString(R.string.error_description_too_long, MAX_DESCRIPTION_LENGTH)
+            return
+        }
         binding.tilTaskTitle.error = null
+        binding.tilTaskDescription.error = null
 
         val savedTask = if (task != null) {
             task.copy(
@@ -131,5 +140,7 @@ class AddEditTaskDialog(
 
     companion object {
         const val TAG = "AddEditTaskDialog"
+        const val MAX_TITLE_LENGTH = 200
+        const val MAX_DESCRIPTION_LENGTH = 2000
     }
 }

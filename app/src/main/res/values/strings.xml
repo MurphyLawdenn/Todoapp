@@ -38,6 +38,8 @@
 
     <!-- Errors -->
     <string name="error_title_empty">Введіть назву завдання</string>
+    <string name="error_title_too_long">Назва не може бути довшою за %1$d символів</string>
+    <string name="error_description_too_long">Опис не може бути довшим за %1$d символів</string>
 
     <!-- Menu -->
     <string name="action_clear_completed">Видалити виконані</string>
