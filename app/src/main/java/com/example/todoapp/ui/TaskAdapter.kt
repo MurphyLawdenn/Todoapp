@@ -29,7 +29,10 @@ class TaskAdapter(
         holder.bind(getItem(position))
     }
 
-    fun getTaskAt(position: Int): Task = getItem(position)
+    fun getTaskAtOrNull(position: Int): Task? =
+        if (position in 0 until itemCount) getItem(position) else null
+
+    fun rebindVisibleItems() = notifyItemRangeChanged(0, itemCount)
 
     inner class TaskViewHolder(private val binding: ItemTaskBinding) :
         RecyclerView.ViewHolder(binding.root) {

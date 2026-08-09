@@ -38,6 +38,11 @@
 
     <!-- Errors -->
     <string name="error_title_empty">Введіть назву завдання</string>
+    <string name="error_save_task">Не вдалося зберегти завдання</string>
+    <string name="error_update_task">Не вдалося оновити завдання</string>
+    <string name="error_delete_task">Не вдалося видалити завдання</string>
+    <string name="error_clear_completed">Не вдалося видалити виконані завдання</string>
+    <string name="error_task_not_found">Завдання більше не доступне</string>
 
     <!-- Menu -->
     <string name="action_clear_completed">Видалити виконані</string>

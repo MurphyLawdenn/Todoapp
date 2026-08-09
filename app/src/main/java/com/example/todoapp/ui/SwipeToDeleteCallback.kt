@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
@@ -18,6 +19,12 @@ class SwipeToDeleteCallback(
     private val background = ColorDrawable(Color.parseColor("#F44336"))
     private val iconMargin = context.resources.getDimensionPixelSize(R.dimen.swipe_icon_margin)
 
+    init {
+        if (deleteIcon == null) {
+            Log.w(TAG, "Drawable R.drawable.ic_delete could not be loaded; swipe shows no icon")
+        }
+    }
+
     override fun onMove(
         recyclerView: RecyclerView,
         viewHolder: RecyclerView.ViewHolder,
@@ -25,7 +32,12 @@ class SwipeToDeleteCallback(
     ): Boolean = false
 
     override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
-        onSwipe(viewHolder.adapterPosition)
+        val position = viewHolder.bindingAdapterPosition
+        if (position == RecyclerView.NO_POSITION) {
+            Log.w(TAG, "Ignoring swipe on a view holder with no bound position")
+            return
+        }
+        onSwipe(position)
     }
 
     override fun onChildDraw(
@@ -63,5 +75,9 @@ class SwipeToDeleteCallback(
         }
 
         super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
+    }
+
+    companion object {
+        private const val TAG = "SwipeToDeleteCallback"
     }
 }
