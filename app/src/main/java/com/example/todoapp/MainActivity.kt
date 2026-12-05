@@ -9,11 +9,14 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.todoapp.data.Task
 import com.example.todoapp.databinding.ActivityMainBinding
 import com.example.todoapp.ui.AddEditTaskDialog
 import com.example.todoapp.ui.SwipeToDeleteCallback
 import com.example.todoapp.ui.TaskAdapter
 import com.example.todoapp.viewmodel.FilterType
+import com.example.todoapp.viewmodel.TaskEvent
+import com.example.todoapp.viewmodel.TaskOperation
 import com.example.todoapp.viewmodel.TaskViewModel
 import com.google.android.material.snackbar.Snackbar
 
@@ -46,11 +49,6 @@ class MainActivity : AppCompatActivity() {
             },
             onTaskDelete = { task ->
                 viewModel.deleteTask(task)
-                Snackbar.make(binding.root, R.string.task_deleted, Snackbar.LENGTH_LONG)
-                    .setAction(R.string.undo) {
-                        viewModel.insertTask(task)
-                    }
-                    .show()
             }
         )
 
@@ -62,13 +60,14 @@ class MainActivity : AppCompatActivity() {
 
         // Swipe to delete
         val swipeCallback = SwipeToDeleteCallback(this) { position ->
-            val task = taskAdapter.getTaskAt(position)
-            viewModel.deleteTask(task)
-            Snackbar.make(binding.root, R.string.task_deleted, Snackbar.LENGTH_LONG)
-                .setAction(R.string.undo) {
-                    viewModel.insertTask(task)
-                }
-                .show()
+            val task = taskAdapter.getTaskAtOrNull(position)
+            if (task == null) {
+                Snackbar.make(binding.root, R.string.error_task_not_found, Snackbar.LENGTH_SHORT).show()
+            } else {
+                viewModel.deleteTask(task)
+            }
+            // Restore the swiped-away row; a successful delete replaces the list anyway.
+            taskAdapter.notifyItemChanged(position)
         }
         ItemTouchHelper(swipeCallback).attachToRecyclerView(binding.recyclerView)
     }
@@ -110,16 +109,49 @@ class MainActivity : AppCompatActivity() {
             binding.chipActive.isChecked = filter == FilterType.ACTIVE
             binding.chipCompleted.isChecked = filter == FilterType.COMPLETED
         }
+
+        viewModel.events.observe(this) { event ->
+            event.getContentIfNotHandled()?.let(::handleTaskEvent)
+        }
     }
 
-    private fun showAddEditDialog(task: com.example.todoapp.data.Task?) {
+    private fun handleTaskEvent(event: TaskEvent) {
+        when (event) {
+            TaskEvent.TaskInserted ->
+                Snackbar.make(binding.root, R.string.task_added, Snackbar.LENGTH_SHORT).show()
+
+            TaskEvent.TaskUpdated ->
+                Snackbar.make(binding.root, R.string.task_updated, Snackbar.LENGTH_SHORT).show()
+
+            TaskEvent.CompletedTasksDeleted ->
+                Snackbar.make(binding.root, R.string.completed_cleared, Snackbar.LENGTH_SHORT).show()
+
+            is TaskEvent.TaskDeleted ->
+                Snackbar.make(binding.root, R.string.task_deleted, Snackbar.LENGTH_LONG)
+                    .setAction(R.string.undo) { viewModel.insertTask(event.task) }
+                    .show()
+
+            is TaskEvent.Failure -> {
+                // The row still shows the optimistic state the failed write never persisted.
+                taskAdapter.rebindVisibleItems()
+                Snackbar.make(binding.root, errorMessageFor(event.operation), Snackbar.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun errorMessageFor(operation: TaskOperation): Int = when (operation) {
+        TaskOperation.INSERT -> R.string.error_save_task
+        TaskOperation.UPDATE, TaskOperation.TOGGLE -> R.string.error_update_task
+        TaskOperation.DELETE -> R.string.error_delete_task
+        TaskOperation.DELETE_COMPLETED -> R.string.error_clear_completed
+    }
+
+    private fun showAddEditDialog(task: Task?) {
         val dialog = AddEditTaskDialog(task) { savedTask ->
             if (task != null) {
                 viewModel.updateTask(savedTask)
-                Snackbar.make(binding.root, R.string.task_updated, Snackbar.LENGTH_SHORT).show()
             } else {
                 viewModel.insertTask(savedTask)
-                Snackbar.make(binding.root, R.string.task_added, Snackbar.LENGTH_SHORT).show()
             }
         }
         dialog.show(supportFragmentManager, AddEditTaskDialog.TAG)
@@ -146,7 +178,6 @@ class MainActivity : AppCompatActivity() {
             .setMessage(R.string.clear_completed_message)
             .setPositiveButton(R.string.confirm) { _, _ ->
                 viewModel.deleteCompletedTasks()
-                Snackbar.make(binding.root, R.string.completed_cleared, Snackbar.LENGTH_SHORT).show()
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
