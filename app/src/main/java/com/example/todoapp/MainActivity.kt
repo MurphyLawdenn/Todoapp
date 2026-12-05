@@ -62,7 +62,7 @@ class MainActivity : AppCompatActivity() {
 
         // Swipe to delete
         val swipeCallback = SwipeToDeleteCallback(this) { position ->
-            val task = taskAdapter.getTaskAt(position)
+            val task = taskAdapter.getTaskAt(position) ?: return@SwipeToDeleteCallback
             viewModel.deleteTask(task)
             Snackbar.make(binding.root, R.string.task_deleted, Snackbar.LENGTH_LONG)
                 .setAction(R.string.undo) {

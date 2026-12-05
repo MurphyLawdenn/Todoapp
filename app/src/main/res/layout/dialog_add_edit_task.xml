@@ -41,6 +41,7 @@
             android:id="@+id/etTaskTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:maxLength="200"
             android:maxLines="2"
             android:imeOptions="actionNext"
             android:inputType="textCapSentences|textMultiLine" />
@@ -61,6 +62,7 @@
             android:id="@+id/etTaskDescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:maxLength="2000"
             android:maxLines="4"
             android:imeOptions="actionDone"
             android:inputType="textCapSentences|textMultiLine" />

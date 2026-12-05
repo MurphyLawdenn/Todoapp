@@ -29,7 +29,8 @@ class TaskAdapter(
         holder.bind(getItem(position))
     }
 
-    fun getTaskAt(position: Int): Task = getItem(position)
+    fun getTaskAt(position: Int): Task? =
+        if (position in 0 until itemCount) getItem(position) else null
 
     inner class TaskViewHolder(private val binding: ItemTaskBinding) :
         RecyclerView.ViewHolder(binding.root) {

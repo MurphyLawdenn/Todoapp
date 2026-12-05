@@ -8,5 +8,6 @@ class Converters {
     fun fromPriority(priority: Priority): String = priority.name
 
     @TypeConverter
-    fun toPriority(value: String): Priority = Priority.valueOf(value)
+    fun toPriority(value: String): Priority =
+        Priority.entries.firstOrNull { it.name == value } ?: Priority.MEDIUM
 }
